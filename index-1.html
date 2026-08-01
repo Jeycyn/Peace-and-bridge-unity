@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unity Bridge — Youth for Peace &amp; Community</title>
+<style>
+  :root{
+    --clay: #C2562F;
+    --clay-deep: #9C3F1E;
+    --forest: #2F4636;
+    --forest-deep: #1D2D22;
+    --sand: #F1E4CC;
+    --sand-pale: #FAF6EC;
+    --ink: #221A14;
+    --gold: #D9A441;
+    --line: rgba(34,26,20,0.12);
+    --max: 1140px;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--sand-pale);
+    color:var(--ink);
+    font-family:'Source Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  @font-face{
+    font-family:'Display';
+    src:local('Georgia');
+  }
+
+  h1,h2,h3,.eyebrow,.ring-label{
+    font-family: 'Iowan Old Style','Palatino Linotype', Palatino, Georgia, serif;
+  }
+
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+
+  .wrap{max-width:var(--max); margin:0 auto; padding:0 28px;}
+
+  /* ---------- Skip link / focus ---------- */
+  .skip-link{
+    position:absolute; left:-999px; top:auto;
+    background:var(--forest); color:var(--sand-pale); padding:10px 16px; z-index:200;
+  }
+  .skip-link:focus{left:12px; top:12px;}
+  a:focus-visible, button:focus-visible, summary:focus-visible{
+    outline:3px solid var(--gold);
+    outline-offset:3px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:var(--sand-pale);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px;
+    max-width:var(--max); margin:0 auto;
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+    font-weight:700; font-size:1.15rem; letter-spacing:0.01em;
+  }
+  .brand-mark{
+    width:34px; height:34px; flex-shrink:0;
+  }
+  .nav-links{
+    display:flex; gap:28px; font-size:0.95rem;
+  }
+  .nav-links a{
+    position:relative; padding:4px 0; color:var(--forest-deep); font-weight:600;
+  }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; right:0; bottom:-2px; height:2px;
+    background:var(--clay); transform:scaleX(0); transform-origin:left;
+    transition:transform 0.25s ease;
+  }
+  .nav-links a:hover::after, .nav-links a:focus-visible::after{transform:scaleX(1);}
+  .nav-cta{
+    background:var(--clay); color:#fff !important; padding:10px 20px;
+    border-radius:3px; font-weight:700; font-size:0.9rem;
+  }
+  .nav-cta:hover{background:var(--clay-deep);}
+  .nav-toggle{display:none;}
+
+  @media (max-width:760px){
+    .nav-links{display:none;}
+    .nav-toggle{
+      display:inline-block; background:none; border:1px solid var(--line);
+      border-radius:3px; padding:8px 12px; font-size:0.85rem; color:var(--forest-deep);
+    }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    padding:96px 0 110px;
+    background:
+      radial-gradient(circle at 82% 18%, rgba(217,164,65,0.18), transparent 45%),
+      linear-gradient(180deg, var(--sand) 0%, var(--sand-pale) 100%);
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap:56px; align-items:center;
+  }
+  .eyebrow{
+    font-size:0.95rem; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--clay-deep); font-weight:600; margin-bottom:18px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{
+    content:""; width:22px; height:2px; background:var(--clay-deep); display:inline-block;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 5vw, 3.6rem); line-height:1.06; font-weight:700;
+    margin:0 0 22px; color:var(--forest-deep);
+  }
+  .hero h1 em{
+    font-style:normal; color:var(--clay);
+  }
+  .hero p.lede{
+    font-size:1.15rem; line-height:1.6; color:#4a3f33; max-width:520px; margin:0 0 32px;
+  }
+  .hero-actions{display:flex; gap:16px; flex-wrap:wrap;}
+  .btn{
+    display:inline-block; padding:14px 28px; border-radius:3px; font-weight:700;
+    font-size:0.98rem; transition:transform 0.15s ease, background 0.2s ease;
+  }
+  .btn-primary{background:var(--forest); color:var(--sand-pale);}
+  .btn-primary:hover{background:var(--forest-deep); transform:translateY(-1px);}
+  .btn-ghost{border:1.5px solid var(--forest); color:var(--forest-deep);}
+  .btn-ghost:hover{background:rgba(47,70,54,0.06);}
+
+  /* Signature element: the Unity Ring */
+  .ring-stage{position:relative; display:flex; align-items:center; justify-content:center; min-height:360px;}
+  .unity-ring{width:100%; max-width:380px;}
+  .ring-figure{transform-origin:190px 190px;}
+  .ring-caption{
+    text-align:center; margin-top:14px; font-size:0.9rem; color:var(--forest-deep);
+    font-style:italic; letter-spacing:0.01em;
+  }
+
+  @keyframes ringDraw{
+    from{stroke-dashoffset:820;}
+    to{stroke-dashoffset:0;}
+  }
+  .ring-path{
+    stroke-dasharray:820;
+    animation:ringDraw 1.8s ease-out forwards;
+  }
+  .ring-node{
+    opacity:0;
+    animation:nodeIn 0.6s ease-out forwards;
+  }
+  @keyframes nodeIn{
+    from{opacity:0; transform:scale(0.4);}
+    to{opacity:1; transform:scale(1);}
+  }
+
+  /* ---------- Stat strip ---------- */
+  .stat-strip{
+    background:var(--forest-deep); color:var(--sand-pale);
+    padding:36px 0;
+  }
+  .stat-row{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:24px; text-align:center;
+  }
+  .stat-row div span{
+    display:block; font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif;
+    font-size:2.1rem; font-weight:700; color:var(--gold);
+  }
+  .stat-row div small{font-size:0.82rem; opacity:0.85; letter-spacing:0.02em;}
+  @media (max-width:760px){.stat-row{grid-template-columns:repeat(2,1fr); gap:28px;}}
+
+  /* ---------- Section shell ---------- */
+  section{padding:96px 0;}
+  .section-head{max-width:680px; margin:0 0 56px;}
+  .section-head .eyebrow{margin-bottom:14px;}
+  .section-head h2{
+    font-size:clamp(1.9rem,3.4vw,2.5rem); color:var(--forest-deep); margin:0 0 14px; line-height:1.18;
+  }
+  .section-head p{font-size:1.05rem; color:#564a3c; line-height:1.6; margin:0;}
+  .alt-bg{background:var(--sand);}
+
+  /* ---------- Mission pillars (the 7 focus areas, framed as a circle of commitments not a numbered list) ---------- */
+  .pillars{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:4px; overflow:hidden;
+  }
+  .pillar{
+    background:var(--sand-pale); padding:34px 28px; position:relative;
+  }
+  .pillar .ring-label{
+    font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--clay-deep);
+    font-weight:700; margin-bottom:12px; display:block;
+  }
+  .pillar h3{font-size:1.18rem; margin:0 0 10px; color:var(--forest-deep);}
+  .pillar p{font-size:0.94rem; line-height:1.55; color:#564a3c; margin:0;}
+  @media (max-width:900px){.pillars{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:600px){.pillars{grid-template-columns:1fr;}}
+
+  /* ---------- Programs (cards) ---------- */
+  .programs{display:grid; grid-template-columns:repeat(2,1fr); gap:28px;}
+  .program-card{
+    border:1px solid var(--line); border-radius:4px; padding:32px;
+    background:var(--sand-pale);
+    border-top:3px solid var(--clay);
+    transition:box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .program-card:hover{box-shadow:0 14px 30px -18px rgba(34,26,20,0.35); transform:translateY(-2px);}
+  .program-card h3{margin:0 0 12px; font-size:1.25rem; color:var(--forest-deep);}
+  .program-card p{margin:0 0 16px; color:#564a3c; line-height:1.6; font-size:0.97rem;}
+  .tag-row{display:flex; gap:8px; flex-wrap:wrap;}
+  .tag{
+    font-size:0.78rem; padding:5px 11px; border-radius:20px; background:rgba(47,70,54,0.08);
+    color:var(--forest-deep); font-weight:600;
+  }
+  @media (max-width:760px){.programs{grid-template-columns:1fr;}}
+
+  /* ---------- Pathway / how it works ---------- */
+  .pathway{position:relative; padding-left:0;}
+  .pathway-list{list-style:none; margin:0; padding:0; counter-reset:step;}
+  .pathway-item{
+    display:grid; grid-template-columns:64px 1fr; gap:24px;
+    padding:28px 0; border-bottom:1px solid var(--line);
+  }
+  .pathway-item:last-child{border-bottom:none;}
+  .pathway-num{
+    counter-increment:step;
+    font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif;
+    font-size:1.8rem; color:var(--clay); font-weight:700; line-height:1;
+  }
+  .pathway-num::before{content: counter(step, decimal-leading-zero);}
+  .pathway-item h3{margin:0 0 8px; font-size:1.15rem; color:var(--forest-deep);}
+  .pathway-item p{margin:0; color:#564a3c; line-height:1.6; font-size:0.96rem;}
+
+  /* ---------- Stories / testimonials ---------- */
+  .stories{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+  .story{
+    background:var(--forest); color:var(--sand-pale); border-radius:4px; padding:30px;
+    display:flex; flex-direction:column; justify-content:space-between; min-height:230px;
+  }
+  .story p.quote{font-size:1.02rem; line-height:1.55; margin:0 0 18px; font-style:italic;}
+  .story .who{font-size:0.86rem; opacity:0.85; font-weight:600;}
+  @media (max-width:900px){.stories{grid-template-columns:1fr;}}
+
+  /* ---------- Mobilization CTA band ---------- */
+  .mobilize{
+    background:linear-gradient(135deg, var(--clay) 0%, var(--clay-deep) 100%);
+    color:#fff; border-radius:6px; padding:56px 48px;
+    display:grid; grid-template-columns:1.3fr 0.7fr; gap:32px; align-items:center;
+  }
+  .mobilize h2{margin:0 0 12px; font-size:1.9rem;}
+  .mobilize p{margin:0; opacity:0.95; line-height:1.6; max-width:480px;}
+  .mobilize .btn-primary{background:var(--forest-deep);}
+  .mobilize .btn-primary:hover{background:#15201a;}
+  @media (max-width:760px){.mobilize{grid-template-columns:1fr; padding:40px 28px;}}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--forest-deep); color:rgba(241,228,204,0.85); padding:64px 0 32px;}
+  .foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:36px; margin-bottom:48px;}
+  .foot-col h4{
+    color:var(--sand-pale); font-size:0.85rem; letter-spacing:0.06em; text-transform:uppercase;
+    margin:0 0 16px;
+  }
+  .foot-col a, .foot-col p{display:block; margin:0 0 10px; font-size:0.92rem; color:rgba(241,228,204,0.78);}
+  .foot-col a:hover{color:var(--gold);}
+  .foot-brand{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .foot-brand span{font-weight:700; color:var(--sand-pale); font-size:1.05rem;}
+  .foot-bottom{
+    border-top:1px solid rgba(241,228,204,0.15); padding-top:24px;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    font-size:0.82rem; color:rgba(241,228,204,0.6);
+  }
+  @media (max-width:760px){.foot-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:500px){.foot-grid{grid-template-columns:1fr;}}
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;}
+    .ring-stage{order:-1; min-height:280px;}
+  }
+
+  /* ---------- Mobile menu ---------- */
+  .mobile-panel{
+    display:none; flex-direction:column; gap:2px;
+    background:var(--sand-pale); border-bottom:1px solid var(--line);
+    padding:8px 28px 18px;
+  }
+  .mobile-panel.open{display:flex;}
+  .mobile-panel a{
+    padding:12px 4px; font-weight:600; color:var(--forest-deep);
+    border-bottom:1px solid var(--line);
+  }
+  .mobile-panel a:last-child{border-bottom:none;}
+
+  /* ---------- Buttons as real <button> elements ---------- */
+  button.btn{font-family:inherit; border:none; cursor:pointer; background:var(--forest);}
+  button.btn-ghost{background:transparent;}
+  button.btn-primary{background:var(--forest);}
+  .mobilize button.btn-primary{background:var(--forest-deep);}
+  .nav-cta{cursor:pointer; border:none; font-family:inherit;}
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(29,45,34,0.55);
+    display:none; align-items:center; justify-content:center; padding:20px; z-index:300;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--sand-pale); border-radius:6px; max-width:460px; width:100%;
+    padding:36px; position:relative; max-height:90vh; overflow-y:auto;
+  }
+  .modal h3{margin:0 0 6px; color:var(--forest-deep); font-size:1.4rem;}
+  .modal p.modal-sub{margin:0 0 24px; color:#564a3c; font-size:0.94rem; line-height:1.5;}
+  .modal-close{
+    position:absolute; top:18px; right:18px; background:none; border:none;
+    font-size:1.4rem; line-height:1; cursor:pointer; color:var(--forest-deep);
+    width:32px; height:32px; border-radius:50%;
+  }
+  .modal-close:hover{background:rgba(47,70,54,0.08);}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:0.85rem; font-weight:700; color:var(--forest-deep); margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:11px 13px; border:1.5px solid var(--line); border-radius:3px;
+    font-family:inherit; font-size:0.95rem; background:#fff; color:var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none; border-color:var(--clay);
+  }
+  .field textarea{resize:vertical; min-height:80px;}
+  .modal-submit{
+    width:100%; margin-top:6px; background:var(--clay); color:#fff;
+    padding:14px; border-radius:3px; font-weight:700; font-size:0.98rem; border:none; cursor:pointer;
+  }
+  .modal-submit:hover{background:var(--clay-deep);}
+  .modal-success{display:none; text-align:center; padding:12px 0;}
+  .modal-success.show{display:block;}
+  .modal-success .check{
+    width:54px; height:54px; border-radius:50%; background:var(--forest);
+    display:flex; align-items:center; justify-content:center; margin:0 auto 16px;
+  }
+  .modal-success h3{margin-bottom:10px;}
+  .modal-success p{color:#564a3c; font-size:0.94rem; line-height:1.5;}
+  .modal-form.hide{display:none;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--forest-deep); color:var(--sand-pale); padding:14px 24px;
+    border-radius:4px; font-size:0.92rem; font-weight:600; z-index:400;
+    opacity:0; pointer-events:none; transition:opacity 0.25s ease, transform 0.25s ease;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,0.4);
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto;}
+</style>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to content</a>
+
+<header>
+  <nav class="nav" aria-label="Primary">
+    <a href="#main" class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="14" cy="16" r="6.5" fill="none" stroke="#C2562F" stroke-width="2.2"/>
+        <circle cx="26" cy="16" r="6.5" fill="none" stroke="#2F4636" stroke-width="2.2"/>
+        <circle cx="20" cy="26" r="6.5" fill="none" stroke="#D9A441" stroke-width="2.2"/>
+      </svg>
+      Unity Bridge
+    </a>
+    <div class="nav-links">
+      <a href="#pillars">Our Commitments</a>
+      <a href="#programs">Programs</a>
+      <a href="#pathway">Get Involved</a>
+      <a href="#stories">Voices</a>
+    </div>
+    <button class="nav-cta" type="button" data-modal-open="join">Join a Circle</button>
+    <button class="nav-toggle" type="button" id="navToggle" aria-expanded="false" aria-controls="mobilePanel">Menu</button>
+  </nav>
+  <div class="mobile-panel" id="mobilePanel">
+    <a href="#pillars">Our Commitments</a>
+    <a href="#programs">Programs</a>
+    <a href="#pathway">Get Involved</a>
+    <a href="#stories">Voices</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">A youth-led peace &amp; community network</p>
+        <h1>Where neighbors <em>meet</em>, problems get <em>solved</em>, and young people <em>lead</em>.</h1>
+        <p class="lede">Unity Bridge brings residents, elders, and youth into the same room to face shared problems together — and trains the next generation to carry that work forward through dialogue, service, and civic action.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="button" data-modal-open="join">Start a Local Circle</button>
+          <a href="#programs" class="btn btn-ghost">See Our Programs</a>
+        </div>
+      </div>
+      <div class="ring-stage">
+        <div>
+          <svg class="unity-ring" viewBox="0 0 380 380" role="img" aria-label="Three interlocking rings representing people joined in community">
+            <g class="ring-figure">
+              <circle class="ring-path" cx="150" cy="160" r="95" fill="none" stroke="#C2562F" stroke-width="3"/>
+              <circle class="ring-path" cx="230" cy="160" r="95" fill="none" stroke="#2F4636" stroke-width="3" style="animation-delay:0.25s"/>
+              <circle class="ring-path" cx="190" cy="235" r="95" fill="none" stroke="#D9A441" stroke-width="3" style="animation-delay:0.5s"/>
+              <circle class="ring-node" cx="150" cy="160" r="5" fill="#C2562F" style="animation-delay:1.8s"/>
+              <circle class="ring-node" cx="230" cy="160" r="5" fill="#2F4636" style="animation-delay:2s"/>
+              <circle class="ring-node" cx="190" cy="235" r="5" fill="#D9A441" style="animation-delay:2.2s"/>
+            </g>
+          </svg>
+          <p class="ring-caption">Three rings, one circle — dialogue, service, and leadership overlapping.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stat-strip">
+    <div class="wrap stat-row">
+      <div><span>120+</span><small>Local Circles formed</small></div>
+      <div><span>8,400</span><small>Youth engaged</small></div>
+      <div><span>340</span><small>Disputes mediated peacefully</small></div>
+      <div><span>26</span><small>Communities reached</small></div>
+    </div>
+  </div>
+
+  <!-- PILLARS / 7 COMMITMENTS -->
+  <section id="pillars" class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">What we stand for</p>
+      <h2>Seven commitments, one circle of work</h2>
+      <p>Each commitment reinforces the others — peace work doesn't hold if people never meet, and unity doesn't last if young people aren't leading it.</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="ring-label">Gather</span>
+        <h3>Bring people together</h3>
+        <p>Regular Local Circles seat neighbors, elders, and youth at the same table, often for the first time.</p>
+      </div>
+      <div class="pillar">
+        <span class="ring-label">Resolve</span>
+        <h3>Solve community issues</h3>
+        <p>Trained mediators and resident-led panels turn disputes into agreements, not grudges.</p>
+      </div>
+      <div class="pillar">
+        <span class="ring-label">Sustain</span>
+        <h3>Promote peace and unity</h3>
+        <p>Shared rituals, joint projects, and public commitments keep peace visible, not just declared.</p>
+      </div>
+      <div class="pillar">
+        <span class="ring-label">Connect</span>
+        <h3>Build better relationships</h3>
+        <p>Mentorship pairings and cross-generation projects turn strangers into working partners.</p>
+      </div>
+      <div class="pillar">
+        <span class="ring-label">Lead</span>
+        <h3>Engage youth in peacebuilding</h3>
+        <p>Young people design and run dialogue sessions and conflict-response teams themselves.</p>
+      </div>
+      <div class="pillar">
+        <span class="ring-label">Learn</span>
+        <h3>Awareness &amp; education</h3>
+        <p>Workshops on rights, mediation, and media literacy equip people to act, not just react.</p>
+      </div>
+      <div class="pillar">
+        <span class="ring-label">Grow</span>
+        <h3>Youth development &amp; citizenship</h3>
+        <p>Leadership tracks build civic skills — public speaking, organizing, budgeting for projects.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROGRAMS -->
+  <section id="programs" class="alt-bg">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How the work happens</p>
+        <h2>Programs built for real neighborhoods</h2>
+        <p>Each program maps directly to a community need, run by trained youth facilitators with elder advisors.</p>
+      </div>
+      <div class="programs">
+        <div class="program-card">
+          <h3>Local Peace Circles</h3>
+          <p>Monthly facilitated gatherings where residents raise tensions early, before they escalate, with a trained youth moderator keeping the conversation fair.</p>
+          <div class="tag-row"><span class="tag">Dialogue</span><span class="tag">Monthly</span></div>
+        </div>
+        <div class="program-card">
+          <h3>Youth Mediation Corps</h3>
+          <p>A trained, certified team of young mediators that communities can call on to help resolve disputes between neighbors, families, or local groups.</p>
+          <div class="tag-row"><span class="tag">Conflict resolution</span><span class="tag">Certification</span></div>
+        </div>
+        <div class="program-card">
+          <h3>Bridge Mentorship</h3>
+          <p>Pairs younger teens with young-adult mentors for six months of guidance on school, work, and navigating conflict at home or in the community.</p>
+          <div class="tag-row"><span class="tag">Relationships</span><span class="tag">6-month track</span></div>
+        </div>
+        <div class="program-card">
+          <h3>Civic Action Labs</h3>
+          <p>Workshops where youth identify a real local issue — sanitation, safety, access — and pitch and run a small project to address it within a school term.</p>
+          <div class="tag-row"><span class="tag">Citizenship</span><span class="tag">Project-based</span></div>
+        </div>
+        <div class="program-card">
+          <h3>Know &amp; Tell Campaigns</h3>
+          <p>Peer-led awareness drives on rights, rumor-checking, and de-escalation, carried door-to-door and through community radio and local social media.</p>
+          <div class="tag-row"><span class="tag">Awareness</span><span class="tag">Peer-led</span></div>
+        </div>
+        <div class="program-card">
+          <h3>Unity Mobilization Days</h3>
+          <p>Quarterly community-wide events — clean-ups, sports, shared meals — that turn the abstract idea of "unity" into a shared afternoon people remember.</p>
+          <div class="tag-row"><span class="tag">Mobilization</span><span class="tag">Quarterly</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATHWAY -->
+  <section id="pathway" class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Get involved</p>
+      <h2>How a Local Circle gets started</h2>
+      <p>Most chapters move from idea to first gathering in about six weeks.</p>
+    </div>
+    <ol class="pathway-list">
+      <li class="pathway-item">
+        <span class="pathway-num"></span>
+        <div>
+          <h3>Form a founding group</h3>
+          <p>Three to five residents — at least two of them under 30 — commit to organizing the first gathering.</p>
+        </div>
+      </li>
+      <li class="pathway-item">
+        <span class="pathway-num"></span>
+        <div>
+          <h3>Complete facilitation training</h3>
+          <p>A two-day workshop on neutral facilitation, active listening, and de-escalation, run by our regional team.</p>
+        </div>
+      </li>
+      <li class="pathway-item">
+        <span class="pathway-num"></span>
+        <div>
+          <h3>Map local issues</h3>
+          <p>The founding group surveys neighbors to identify the two or three issues the first Circle should address.</p>
+        </div>
+      </li>
+      <li class="pathway-item">
+        <span class="pathway-num"></span>
+        <div>
+          <h3>Hold the first Circle</h3>
+          <p>An open gathering, publicized through schools, faith groups, and local leaders, with food and a clear agenda.</p>
+        </div>
+      </li>
+      <li class="pathway-item">
+        <span class="pathway-num"></span>
+        <div>
+          <h3>Set a recurring rhythm</h3>
+          <p>The group agrees on a monthly schedule and registers as an official Unity Bridge chapter for ongoing support.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- STORIES -->
+  <section id="stories" class="alt-bg">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Voices from the circle</p>
+        <h2>What changes when people start talking again</h2>
+      </div>
+      <div class="stories">
+        <div class="story">
+          <p class="quote">Our two streets hadn't spoken since the water dispute. Six months after our first Circle, we share a community garden.</p>
+          <span class="who">— Founding member, Riverside Chapter</span>
+        </div>
+        <div class="story">
+          <p class="quote">I was the kid nobody asked to lead anything. Now I run mediation training for adults twice my age.</p>
+          <span class="who">— Youth Mediation Corps graduate</span>
+        </div>
+        <div class="story">
+          <p class="quote">The Civic Action Lab gave my students a real problem to fix, not a hypothetical one. That changed how they saw themselves.</p>
+          <span class="who">— Partner teacher, Eastgate Secondary</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILIZE CTA -->
+  <section class="wrap" id="mobilize">
+    <div class="mobilize">
+      <div>
+        <h2>Bring this to your community.</h2>
+        <p>Starting a chapter doesn't require funding or permission from above — it requires five committed people and six weeks. We'll train you the rest of the way.</p>
+      </div>
+      <div>
+        <button class="btn btn-primary" type="button" data-modal-open="starter">Request Starter Kit</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-col">
+        <div class="foot-brand">
+          <svg width="28" height="28" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="14" cy="16" r="6.5" fill="none" stroke="#C2562F" stroke-width="2.2"/>
+            <circle cx="26" cy="16" r="6.5" fill="none" stroke="#F1E4CC" stroke-width="2.2"/>
+            <circle cx="20" cy="26" r="6.5" fill="none" stroke="#D9A441" stroke-width="2.2"/>
+          </svg>
+          <span>Unity Bridge</span>
+        </div>
+        <p>A youth-led network for community dialogue, peacebuilding, and civic action.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Programs</h4>
+        <a href="#programs">Local Peace Circles</a>
+        <a href="#programs">Youth Mediation Corps</a>
+        <a href="#programs">Bridge Mentorship</a>
+        <a href="#programs">Civic Action Labs</a>
+      </div>
+      <div class="foot-col">
+        <h4>Get Involved</h4>
+        <a href="#pathway">Start a Circle</a>
+        <button type="button" data-modal-open="starter" style="background:none;border:none;padding:0;margin:0 0 10px;font:inherit;font-size:0.92rem;color:rgba(241,228,204,0.78);text-align:left;cursor:pointer;display:block;">Request Starter Kit</button>
+        <button type="button" data-modal-open="volunteer" style="background:none;border:none;padding:0;margin:0 0 10px;font:inherit;font-size:0.92rem;color:rgba(241,228,204,0.78);text-align:left;cursor:pointer;display:block;">Volunteer</button>
+        <button type="button" data-modal-open="donate" style="background:none;border:none;padding:0;margin:0 0 10px;font:inherit;font-size:0.92rem;color:rgba(241,228,204,0.78);text-align:left;cursor:pointer;display:block;">Donate</button>
+      </div>
+      <div class="foot-col">
+        <h4>Connect</h4>
+        <a href="mailto:hello@unitybridge.org">hello@unitybridge.org</a>
+        <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://wa.me/" target="_blank" rel="noopener">WhatsApp Community</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Unity Bridge. Built by and for young people.</span>
+      <span>Peace is practiced, not just proclaimed.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL: Join a Circle -->
+<div class="modal-overlay" id="modal-join" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="join-title">
+    <button class="modal-close" type="button" data-modal-close aria-label="Close dialog">&times;</button>
+    <form class="modal-form" id="form-join">
+      <h3 id="join-title">Join a Local Circle</h3>
+      <p class="modal-sub">Tell us a bit about yourself and we'll connect you with a Circle near you, or help you start one.</p>
+      <div class="field">
+        <label for="join-name">Full name</label>
+        <input id="join-name" name="name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="join-email">Email address</label>
+        <input id="join-email" name="email" type="email" required>
+      </div>
+      <div class="field">
+        <label for="join-location">Town / neighborhood</label>
+        <input id="join-location" name="location" type="text" required>
+      </div>
+      <div class="field">
+        <label for="join-age">Age range</label>
+        <select id="join-age" name="ageRange">
+          <option>Under 18</option>
+          <option>18–24</option>
+          <option>25–34</option>
+          <option>35 and over</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="join-role">I'm most interested in</label>
+        <select id="join-role" name="interest">
+          <option>Joining an existing Circle</option>
+          <option>Starting a new Circle</option>
+          <option>Youth Mediation Corps</option>
+          <option>Mentorship (Bridge program)</option>
+        </select>
+      </div>
+      <button type="submit" class="modal-submit">Submit</button>
+    </form>
+    <div class="modal-success" id="success-join">
+      <div class="check">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#FAF6EC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>You're on the list</h3>
+      <p>Thanks for stepping up. A regional organizer will reach out within a week with next steps for your area.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Starter Kit -->
+<div class="modal-overlay" id="modal-starter" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="starter-title">
+    <button class="modal-close" type="button" data-modal-close aria-label="Close dialog">&times;</button>
+    <form class="modal-form" id="form-starter">
+      <h3 id="starter-title">Request a Starter Kit</h3>
+      <p class="modal-sub">We'll send your founding group the facilitation guide, training schedule, and outreach templates.</p>
+      <div class="field">
+        <label for="starter-name">Your name</label>
+        <input id="starter-name" name="name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="starter-email">Email address</label>
+        <input id="starter-email" name="email" type="email" required>
+      </div>
+      <div class="field">
+        <label for="starter-community">Community name</label>
+        <input id="starter-community" name="community" type="text" required>
+      </div>
+      <div class="field">
+        <label for="starter-group">Founding group size</label>
+        <select id="starter-group" name="groupSize">
+          <option>Not formed yet</option>
+          <option>1–2 people</option>
+          <option>3–5 people</option>
+          <option>6 or more</option>
+        </select>
+      </div>
+      <button type="submit" class="modal-submit">Send Me the Kit</button>
+    </form>
+    <div class="modal-success" id="success-starter">
+      <div class="check">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#FAF6EC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>Kit on its way</h3>
+      <p>Check your inbox shortly for the facilitation guide and training schedule for your community.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Volunteer -->
+<div class="modal-overlay" id="modal-volunteer" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="volunteer-title">
+    <button class="modal-close" type="button" data-modal-close aria-label="Close dialog">&times;</button>
+    <form class="modal-form" id="form-volunteer">
+      <h3 id="volunteer-title">Volunteer with Unity Bridge</h3>
+      <p class="modal-sub">Let us know how you'd like to help — facilitation, mentorship, events, or outreach.</p>
+      <div class="field">
+        <label for="vol-name">Full name</label>
+        <input id="vol-name" name="name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="vol-email">Email address</label>
+        <input id="vol-email" name="email" type="email" required>
+      </div>
+      <div class="field">
+        <label for="vol-skill">How you'd like to help</label>
+        <select id="vol-skill" name="skill">
+          <option>Facilitating Peace Circles</option>
+          <option>Mentoring a young person</option>
+          <option>Organizing Mobilization Days</option>
+          <option>Awareness campaigns / outreach</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="vol-note">Anything else we should know?</label>
+        <textarea id="vol-note" name="note"></textarea>
+      </div>
+      <button type="submit" class="modal-submit">Sign Up to Volunteer</button>
+    </form>
+    <div class="modal-success" id="success-volunteer">
+      <div class="check">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#FAF6EC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>Welcome aboard</h3>
+      <p>A coordinator will follow up with the next training date that fits what you signed up for.</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Donate -->
+<div class="modal-overlay" id="modal-donate" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="donate-title">
+    <button class="modal-close" type="button" data-modal-close aria-label="Close dialog">&times;</button>
+    <form class="modal-form" id="form-donate">
+      <h3 id="donate-title">Support a Local Circle</h3>
+      <p class="modal-sub">Donations fund facilitator training, mobilization-day supplies, and the starter kits we mail to new chapters.</p>
+      <div class="field">
+        <label for="donate-name">Full name</label>
+        <input id="donate-name" name="name" type="text" required>
+      </div>
+      <div class="field">
+        <label for="donate-email">Email address</label>
+        <input id="donate-email" name="email" type="email" required>
+      </div>
+      <div class="field">
+        <label for="donate-amount">Amount (USD)</label>
+        <select id="donate-amount" name="amount">
+          <option>$10</option>
+          <option>$25</option>
+          <option>$50</option>
+          <option>$100</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <button type="submit" class="modal-submit">Continue</button>
+    </form>
+    <div class="modal-success" id="success-donate">
+      <div class="check">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#FAF6EC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h3>Thank you</h3>
+      <p>This demo records your pledge locally. A real deployment would connect this step to a payment processor.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Mobile menu ---------- */
+  var navToggle = document.getElementById('navToggle');
+  var mobilePanel = document.getElementById('mobilePanel');
+  navToggle.addEventListener('click', function(){
+    var isOpen = mobilePanel.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    navToggle.textContent = isOpen ? 'Close' : 'Menu';
+  });
+  mobilePanel.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', function(){
+      mobilePanel.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.textContent = 'Menu';
+    });
+  });
+
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(message){
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 3200);
+  }
+
+  /* ---------- Modal open/close ---------- */
+  var lastFocused = null;
+
+  function openModal(name){
+    var overlay = document.getElementById('modal-' + name);
+    if(!overlay) return;
+    lastFocused = document.activeElement;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    var firstInput = overlay.querySelector('input, select, textarea');
+    if(firstInput) firstInput.focus();
+  }
+
+  function closeModal(overlay){
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if(lastFocused) lastFocused.focus();
+  }
+
+  document.querySelectorAll('[data-modal-open]').forEach(function(trigger){
+    trigger.addEventListener('click', function(){
+      openModal(trigger.getAttribute('data-modal-open'));
+    });
+  });
+
+  document.querySelectorAll('.modal-overlay').forEach(function(overlay){
+    overlay.addEventListener('click', function(e){
+      if(e.target === overlay) closeModal(overlay);
+    });
+    overlay.querySelectorAll('[data-modal-close]').forEach(function(btn){
+      btn.addEventListener('click', function(){ closeModal(overlay); });
+    });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      document.querySelectorAll('.modal-overlay.open').forEach(closeModal);
+    }
+  });
+
+  /* ---------- Local "database": localStorage ---------- */
+  function saveSubmission(bucket, data){
+    try{
+      var key = 'unitybridge_' + bucket;
+      var existing = JSON.parse(localStorage.getItem(key) || '[]');
+      data.submittedAt = new Date().toISOString();
+      existing.push(data);
+      localStorage.setItem(key, JSON.stringify(existing));
+      return true;
+    }catch(err){
+      console.error('Could not save locally:', err);
+      return false;
+    }
+  }
+
+  /* ---------- Generic form handler ---------- */
+  function wireForm(formId, successId, bucket, toastMessage){
+    var form = document.getElementById(formId);
+    var success = document.getElementById(successId);
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var data = {};
+      new FormData(form).forEach(function(value, key){ data[key] = value; });
+      var saved = saveSubmission(bucket, data);
+      form.classList.add('hide');
+      success.classList.add('show');
+      if(saved) showToast(toastMessage);
+      else showToast('Saved this session, but local storage was unavailable.');
+    });
+  }
+
+  wireForm('form-join', 'success-join', 'circle_signups', 'Welcome — you are signed up.');
+  wireForm('form-starter', 'success-starter', 'starter_kit_requests', 'Starter kit request received.');
+  wireForm('form-volunteer', 'success-volunteer', 'volunteers', 'Thanks for volunteering!');
+  wireForm('form-donate', 'success-donate', 'donation_pledges', 'Thank you for your support.');
+
+  /* Reset a modal's form/success state when it's closed, so it's fresh next open */
+  document.querySelectorAll('.modal-overlay').forEach(function(overlay){
+    overlay.addEventListener('transitionend', function(){});
+    var observer = new MutationObserver(function(){
+      if(!overlay.classList.contains('open')){
+        var form = overlay.querySelector('.modal-form');
+        var success = overlay.querySelector('.modal-success');
+        if(form && success && success.classList.contains('show')){
+          setTimeout(function(){
+            form.reset();
+            form.classList.remove('hide');
+            success.classList.remove('show');
+          }, 300);
+        }
+      }
+    });
+    observer.observe(overlay, {attributes:true, attributeFilter:['class']});
+  });
+})();
+</script>
+
+</body>
+</html>
